@@ -1,28 +1,33 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+/*
+ * Piloto Astryx: fontes, componentes e tema neutro antes dos estilos
+ * do app (os do app, fora de @layer, continuam valendo onde já havia).
+ */
+import '@astryxdesign/theme-neutral/fonts.css'
+import '@astryxdesign/core/reset.css'
+import '@astryxdesign/core/astryx.css'
+import '@astryxdesign/theme-neutral/theme.css'
 import './index.css'
 import './responsive.css'
+import { Theme } from '@astryxdesign/core'
+import { neutralTheme } from '@astryxdesign/theme-neutral/built'
 import App from './App.tsx'
+import { DialogHost } from './ui/DialogHost'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <Theme theme={neutralTheme}>
+      <App />
+      <DialogHost />
+    </Theme>
   </StrictMode>,
 )
 
 /*
- * PWA: registra o service worker (app instalável e offline).
- * Só em produção, para não atrapalhar o hot reload do `npm run dev`.
+ * Piloto Astryx: sem service worker, para não disputar o cache da
+ * versão publicada (que fica na raiz do mesmo site).
  */
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker
-      .register(`${import.meta.env.BASE_URL}sw.js`)
-      .catch((error) => {
-        console.warn('PhasorCAD: service worker não registrado.', error)
-      })
-  })
-}
 
 /*
  * Testes de console: carregados somente em desenvolvimento.

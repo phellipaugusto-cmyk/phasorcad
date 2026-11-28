@@ -1,3 +1,4 @@
+import { AxNumberField, AxSlider } from "../../ui/fields";
 import { useState } from "react";
 import type { CircuitElement } from "../../core/CircuitElement";
 import {
@@ -29,37 +30,15 @@ export function NumberField({
   onCommit: (value: number) => void;
   step?: string;
 }) {
-  const [text, setText] = useState<string | null>(null);
-
-  const commit = () => {
-    if (text !== null) {
-      const parsed = Number(text.replace(",", "."));
-
-      if (Number.isFinite(parsed)) {
-        onCommit(parsed);
-      }
-
-      setText(null);
-    }
-  };
+  const numericStep = Number(step);
 
   return (
-    <label className="motor-field">
-      <span>{label}</span>
-      <input
-        type="number"
-        inputMode="decimal"
-        step={step}
-        value={text ?? String(Number(value.toPrecision(5)))}
-        onChange={(event) => setText(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            (event.target as HTMLInputElement).blur();
-          }
-        }}
-      />
-    </label>
+    <AxNumberField
+      label={label}
+      value={value}
+      onCommit={onCommit}
+      step={Number.isFinite(numericStep) && numericStep > 0 ? numericStep : undefined}
+    />
   );
 }
 
@@ -96,23 +75,15 @@ export function MotorFields({
         onCommit={(volts) => onChange({ ratedVoltage: volts })}
       />
 
-      <label className="motor-field motor-load">
-        <span>
-          Carga no eixo: {fmt(params.loadFactor * 100, 0)} %
-          {params.loadFactor === 0 ? " (a vazio)" : ""}
-        </span>
-        <input
-          type="range"
-          min={0}
-          max={MOTOR_MAX_LOAD_FACTOR * 100}
-          step={5}
-          value={params.loadFactor * 100}
-          onChange={(event) =>
-            onChange({ loadFactor: Number(event.target.value) / 100 })
-          }
-          aria-label="Carga no eixo, em % da nominal"
-        />
-      </label>
+      <AxSlider
+        label="Carga no eixo"
+        value={params.loadFactor * 100}
+        min={0}
+        max={MOTOR_MAX_LOAD_FACTOR * 100}
+        step={5}
+        formatValue={(v) => `${fmt(v, 0)} %${v === 0 ? " (a vazio)" : ""}`}
+        onChange={(v) => onChange({ loadFactor: v / 100 })}
+      />
 
       {equivalent ? (
         <p className="motor-summary">

@@ -1,3 +1,4 @@
+import { AxSegmented, AxSelect } from "../../ui/fields";
 import type { CircuitElement } from "../../core/CircuitElement";
 import { getSourceLineVoltage } from "../../core/threePhase";
 import { NumberField } from "./MotorFields";
@@ -34,38 +35,32 @@ export function ThreePhaseFields({ element, members, onChange }: ThreePhaseField
           : `carga trifásica ${balanced ? "equilibrada" : "desequilibrada"}`}
       </div>
 
-      <label className="motor-field">
-        <span>Ligação</span>
-        <select
-          value={group.connection}
-          onChange={(event) =>
-            onChange({ connection: event.target.value === "D" ? "D" : "Y" })
-          }
-        >
-          <option value="Y">Estrela (Y)</option>
-          <option value="D">Triângulo (Δ)</option>
-        </select>
-      </label>
+      <AxSegmented
+        label="Ligação"
+        value={group.connection}
+        options={[
+          { value: "Y", label: "Estrela (Y)" },
+          { value: "D", label: "Triângulo (Δ)" },
+        ]}
+        onChange={(value) => onChange({ connection: value === "D" ? "D" : "Y" })}
+      />
 
-      <label className="motor-field">
-        <span>Fases</span>
-        <select
-          value={balanced ? "eq" : "deseq"}
-          onChange={(event) => onChange({ balanced: event.target.value === "eq" })}
-        >
-          {isSource ? (
-            <>
-              <option value="eq">Equilibrado (mesmo módulo, 120° entre fases)</option>
-              <option value="deseq">Desequilibrado (módulo e ângulo por fase)</option>
-            </>
-          ) : (
-            <>
-              <option value="eq">Equilibrada (mesma Z nas três)</option>
-              <option value="deseq">Desequilibrada (Z própria por fase)</option>
-            </>
-          )}
-        </select>
-      </label>
+      <AxSelect
+        label="Fases"
+        value={balanced ? "eq" : "deseq"}
+        options={
+          isSource
+            ? [
+                { value: "eq", label: "Equilibrado (mesmo módulo, 120° entre fases)" },
+                { value: "deseq", label: "Desequilibrado (módulo e ângulo por fase)" },
+              ]
+            : [
+                { value: "eq", label: "Equilibrada (mesma Z nas três)" },
+                { value: "deseq", label: "Desequilibrada (Z própria por fase)" },
+              ]
+        }
+        onChange={(value) => onChange({ balanced: value === "eq" })}
+      />
 
       {isSource && balanced ? (
         <>
@@ -74,18 +69,15 @@ export function ThreePhaseFields({ element, members, onChange }: ThreePhaseField
             value={Number(getSourceLineVoltage(members).toFixed(3))}
             onCommit={(volts) => onChange({ lineVoltage: volts })}
           />
-          <label className="motor-field">
-            <span>Sequência</span>
-            <select
-              value={group.sequence ?? "ABC"}
-              onChange={(event) =>
-                onChange({ sequence: event.target.value === "ACB" ? "ACB" : "ABC" })
-              }
-            >
-              <option value="ABC">ABC (positiva)</option>
-              <option value="ACB">ACB (negativa)</option>
-            </select>
-          </label>
+          <AxSegmented
+            label="Sequência"
+            value={group.sequence ?? "ABC"}
+            options={[
+              { value: "ABC", label: "ABC (positiva)" },
+              { value: "ACB", label: "ACB (negativa)" },
+            ]}
+            onChange={(value) => onChange({ sequence: value === "ACB" ? "ACB" : "ABC" })}
+          />
         </>
       ) : null}
 

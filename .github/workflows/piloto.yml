@@ -1,0 +1,31 @@
+name: Piloto Astryx (verificação)
+
+on:
+  push:
+    branches: [astryx-piloto]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npm run build
+      - name: Tamanho do app (piloto)
+        run: du -ab dist/assets | sort -n | tail -8 && du -sb dist
+      # Para conferência fora do CI: o app construído e os pacotes do Astryx.
+      - run: tar czf astryx-deps.tgz node_modules/@astryxdesign node_modules/@stylexjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: piloto
+          path: |
+            dist
+            astryx-deps.tgz
+          retention-days: 7

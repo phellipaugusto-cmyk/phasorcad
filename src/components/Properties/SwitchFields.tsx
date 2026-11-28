@@ -1,3 +1,4 @@
+import { AxButton, AxSegmented, AxSelect } from "../../ui/fields";
 import type { CircuitElement } from "../../core/CircuitElement";
 
 export interface SwitchControlChange {
@@ -41,39 +42,27 @@ export function SwitchFields({
         </span>
       </div>
 
-      <label className="motor-field">
-        <span>Acionamento</span>
-        <select
-          value={controller ? controller.id : ""}
-          onChange={(event) =>
-            onControlChange({ controlledBy: event.target.value })
-          }
-        >
-          <option value="">Manual</option>
-          {contactors.map((item) => (
-            <option key={item.id} value={item.id}>
-              Contato de {item.label}
-            </option>
-          ))}
-        </select>
-      </label>
+      <AxSelect
+        label="Acionamento"
+        value={controller ? controller.id : "manual"}
+        options={[
+          { value: "manual", label: "Manual" },
+          ...contactors.map((item) => ({ value: item.id, label: `Contato de ${item.label}` })),
+        ]}
+        onChange={(value) => onControlChange({ controlledBy: value === "manual" ? "" : value })}
+      />
 
       {controller ? (
         <>
-          <label className="motor-field">
-            <span>Tipo de contato</span>
-            <select
-              value={element.normallyClosed ? "NF" : "NA"}
-              onChange={(event) =>
-                onControlChange({
-                  normallyClosed: event.target.value === "NF",
-                })
-              }
-            >
-              <option value="NA">NA (fecha com a bobina)</option>
-              <option value="NF">NF (abre com a bobina)</option>
-            </select>
-          </label>
+          <AxSegmented
+            label="Tipo de contato"
+            value={element.normallyClosed ? "NF" : "NA"}
+            options={[
+              { value: "NA", label: "NA (fecha)" },
+              { value: "NF", label: "NF (abre)" },
+            ]}
+            onChange={(value) => onControlChange({ normallyClosed: value === "NF" })}
+          />
           <p className="motor-summary">
             Estado automático: segue a bobina {controller.label}. Para
             mudar, ligue ou desligue o que alimenta a bobina.
@@ -81,51 +70,41 @@ export function SwitchFields({
         </>
       ) : (
         <>
-          <label className="motor-field">
-            <span>Tipo</span>
-            <select
-              value={
-                element.momentary
-                  ? element.normallyClosed
-                    ? "pulso-NF"
-                    : "pulso-NA"
-                  : "retem"
-              }
-              onChange={(event) => {
-                const value = event.target.value;
-                onControlChange({
-                  momentary: value !== "retem",
-                  normallyClosed: value === "pulso-NF",
-                });
-              }}
-            >
-              <option value="retem">Interruptor (retém)</option>
-              <option value="pulso-NA">Botoeira NA (liga)</option>
-              <option value="pulso-NF">Botoeira NF (desliga)</option>
-            </select>
-          </label>
+          <AxSelect
+            label="Tipo"
+            value={
+              element.momentary
+                ? element.normallyClosed
+                  ? "pulso-NF"
+                  : "pulso-NA"
+                : "retem"
+            }
+            options={[
+              { value: "retem", label: "Interruptor (retém)" },
+              { value: "pulso-NA", label: "Botoeira NA (liga)" },
+              { value: "pulso-NF", label: "Botoeira NF (desliga)" },
+            ]}
+            onChange={(value) =>
+              onControlChange({
+                momentary: value !== "retem",
+                normallyClosed: value === "pulso-NF",
+              })
+            }
+          />
           {element.momentary ? (
             <>
-              <button
-                type="button"
-                onClick={onPulse}
-                style={{ marginTop: "6px", cursor: "pointer" }}
-              >
-                Pressionar
-              </button>
+              <AxButton label="Pressionar" variant="primary" onClick={onPulse} />
               <p className="motor-summary">
                 Botoeira: fica pressionada por um instante e volta
                 sozinha. No desenho, duplo clique também pressiona.
               </p>
             </>
           ) : (
-            <button
-              type="button"
+            <AxButton
+              label={closed ? "Desligar" : "Ligar"}
+              variant={closed ? "secondary" : "primary"}
               onClick={onToggle}
-              style={{ marginTop: "6px", cursor: "pointer" }}
-            >
-              {closed ? "Desligar" : "Ligar"}
-            </button>
+            />
           )}
         </>
       )}

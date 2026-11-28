@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { AxOptionalNumberField } from "../../ui/fields";
 import type {
   CircuitElement,
   MeasuredReadings,
@@ -16,46 +16,6 @@ const FIELDS: { key: keyof MeasuredReadings; label: string }[] = [
   { key: "power", label: "Potência medida (W)" },
 ];
 
-/* Campo opcional: vazio = sem leitura. Confirma ao sair ou com Enter. */
-function OptionalNumberField({
-  label,
-  value,
-  onCommit,
-}: {
-  label: string;
-  value: number | undefined;
-  onCommit: (value: number) => void;
-}) {
-  const [text, setText] = useState<string | null>(null);
-
-  const commit = () => {
-    if (text !== null) {
-      const trimmed = text.trim();
-      onCommit(trimmed === "" ? Number.NaN : Number(trimmed.replace(",", ".")));
-      setText(null);
-    }
-  };
-
-  return (
-    <label className="motor-field">
-      <span>{label}</span>
-      <input
-        type="text"
-        inputMode="decimal"
-        placeholder="—"
-        value={text ?? (value === undefined ? "" : String(value))}
-        onChange={(event) => setText(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            (event.target as HTMLInputElement).blur();
-          }
-        }}
-      />
-    </label>
-  );
-}
-
 /* Leituras da bancada, para o painel "Medido × Simulado". */
 export function MeasuredFields({ element, onChange }: MeasuredFieldsProps) {
   const hasReadings = element.measured !== undefined;
@@ -66,7 +26,7 @@ export function MeasuredFields({ element, onChange }: MeasuredFieldsProps) {
         Leituras da bancada
       </summary>
       {FIELDS.map((field) => (
-        <OptionalNumberField
+        <AxOptionalNumberField
           key={`${element.id}-${field.key}`}
           label={field.label}
           value={element.measured?.[field.key]}
