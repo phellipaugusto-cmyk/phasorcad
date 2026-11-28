@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -18,14 +18,28 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm run build
-      - name: Tamanho do app (piloto)
-        run: du -ab dist/assets | sort -n | tail -8 && du -sb dist
-      # Para conferência fora do CI: o app construído e os pacotes do Astryx.
-      - run: tar czf astryx-deps.tgz node_modules/@astryxdesign node_modules/@stylexjs
-      - uses: actions/upload-artifact@v4
+
+      # Mesma conta para a versão publicada (main), para comparar o tamanho.
+      - uses: actions/checkout@v4
         with:
-          name: piloto
-          path: |
-            dist
-            astryx-deps.tgz
-          retention-days: 7
+          ref: main
+          path: main-ref
+      - run: cd main-ref && npm install && npm run build
+
+      - name: Tamanho (piloto × publicada)
+        run: |
+          tamanho() { echo "$1: total $(du -sb $2 | cut -f1) B; JS $(cat $2/assets/*.js | wc -c) B (gzip $(cat $2/assets/*.js | gzip -9 | wc -c) B); CSS $(cat $2/assets/*.css | wc -c) B (gzip $(cat $2/assets/*.css | gzip -9 | wc -c) B)"; }
+          tamanho publicada main-ref/dist | tee tamanho.txt
+          tamanho piloto dist | tee -a tamanho.txt
+
+      # Para conferência fora do CI: app construído + pacotes do Astryx num ramo de build.
+      - name: Publica o build no ramo piloto-build
+        run: |
+          tar czf astryx-deps.tgz node_modules/@astryxdesign node_modules/@stylexjs
+          mkdir out && cp -r dist out/dist && cp astryx-deps.tgz tamanho.txt out/
+          cd out
+          git init -q -b piloto-build
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A && git commit -qm "build do piloto ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" piloto-build
