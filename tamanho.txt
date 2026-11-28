@@ -1,0 +1,2 @@
+publicada: total 925961 B; JS 838566 B (gzip 304842 B); CSS 9677 B (gzip 2777 B)
+piloto: total 2148052 B; JS 1654076 B (gzip 568113 B); CSS 345511 B (gzip 52422 B)
