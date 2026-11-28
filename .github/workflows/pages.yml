@@ -18,8 +18,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # A raiz do site é sempre a versão da main (mesmo quando quem
-      # disparou foi um push no ramo do piloto).
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -28,7 +26,6 @@ jobs:
       - run: npm install
       - run: npm run build
 
-      # Piloto Astryx em /piloto/ (só se o ramo existir).
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
