@@ -1,5 +1,4 @@
 import { AxNumberField, AxSlider } from "../../ui/fields";
-import { useState } from "react";
 import type { CircuitElement } from "../../core/CircuitElement";
 import {
   KW_PER_CV,
