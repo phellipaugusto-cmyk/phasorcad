@@ -247,3 +247,18 @@ html, body { overscroll-behavior: none; }
     border-radius: 10px;
   }
 }
+
+/* Folha de propriedades recolhível (celular). */
+.sel-handle { display: none; }
+@media (max-width: 900px) {
+  .sel-sheet { padding-top: 0; }
+  .sel-handle {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    position: sticky; top: 0; z-index: 1; width: calc(100% + 28px); margin: 0 -14px 2px;
+    min-height: 0; padding: 6px 0 4px; border: 0; border-radius: 0;
+    background: #fff; color: #64748b; font-size: 12px; cursor: pointer;
+  }
+  .sel-grip { width: 40px; height: 5px; border-radius: 3px; background: #cbd5e1; }
+  .sel-sheet:not(.sel-open) { max-height: 124px; overflow: hidden; cursor: pointer; }
+  .sel-sheet.sel-open { max-height: 62dvh; }
+}

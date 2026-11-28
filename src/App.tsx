@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { showNotice } from "./ui/dialogs";
 import { isSourceType } from "./core/CircuitElement";
 import { useCircuitAnalysis } from "./hooks/useCircuitAnalysis";
 import { useCircuitEditor } from "./hooks/useCircuitEditor";
@@ -117,6 +118,10 @@ function App() {
 
   const [view, setView] = useState<"circuit" | "analysis">("circuit");
   const [resultsOpen, setResultsOpen] = useState(false);
+  /* Celular: a folha de propriedades abre recolhida (só o cabeçalho),
+     para o circuito continuar visível e o componente poder ser
+     arrastado. Um toque na folha expande; tocar no circuito recolhe. */
+  const [sheetExpanded, setSheetExpanded] = useState(false);
 
   const [reportBusy, setReportBusy] = useState(false);
 
@@ -141,7 +146,10 @@ function App() {
       });
     } catch (error) {
       console.error(error);
-      alert("Não foi possível gerar o relatório em PDF.");
+      void showNotice({
+        title: "Relatório não gerado",
+        description: "Não foi possível gerar o relatório em PDF.",
+      });
     } finally {
       setReportBusy(false);
     }
@@ -159,6 +167,10 @@ function App() {
   };
 
   const hasSelection = Boolean(selectedElement || selectedConnection);
+
+  useEffect(() => {
+    setSheetExpanded(false);
+  }, [selectedElementId, selectedConnectionId]);
 
   const selectionPanel = (
     <>
@@ -589,7 +601,7 @@ function App() {
         />
       </div>
 
-      <div className="app-center">
+      <div className="app-center" onPointerDownCapture={() => setSheetExpanded(false)}>
         <div className="status-box" style={{
             marginBottom:
               "8px",
@@ -827,7 +839,28 @@ function App() {
         </div>
       ) : null}
       {hasSelection ? (
-        <div className="sel-sheet">{selectionPanel}</div>
+        <div
+          className={`sel-sheet${sheetExpanded ? " sel-open" : ""}`}
+          onClick={(event) => {
+            if (!sheetExpanded && !(event.target as HTMLElement).closest(".sheet-close")) {
+              setSheetExpanded(true);
+            }
+          }}
+        >
+          <button
+            type="button"
+            className="sel-handle"
+            aria-expanded={sheetExpanded}
+            onClick={(event) => {
+              event.stopPropagation();
+              setSheetExpanded((current) => !current);
+            }}
+          >
+            <span className="sel-grip" />
+            <span className="sel-hint">{sheetExpanded ? "Recolher" : "Toque para editar"}</span>
+          </button>
+          {selectionPanel}
+        </div>
       ) : null}
     </div>
   );
