@@ -192,3 +192,10 @@ html, body { overscroll-behavior: none; }
 .measure-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
 .measure-table th, .measure-table td { border-bottom: 1px solid #e5e7eb; padding: 3px 4px; text-align: right; }
 .measure-table th:first-child, .measure-table td:first-child { text-align: left; }
+
+/* Piloto Astryx: espaço entre os campos do painel de propriedades. */
+.motor-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
