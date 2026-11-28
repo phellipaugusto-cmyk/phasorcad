@@ -2,7 +2,7 @@ name: Publicar no GitHub Pages
 
 on:
   push:
-    branches: [main, astryx-piloto]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,8 +21,6 @@ jobs:
       # A raiz do site é sempre a versão da main (mesmo quando quem
       # disparou foi um push no ramo do piloto).
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -31,14 +29,6 @@ jobs:
       - run: npm run build
 
       # Piloto Astryx em /piloto/ (só se o ramo existir).
-      - name: Piloto Astryx em /piloto/
-        run: |
-          if git ls-remote --exit-code --heads origin astryx-piloto >/dev/null; then
-            git fetch --depth 1 origin astryx-piloto
-            git worktree add ../piloto FETCH_HEAD
-            (cd ../piloto && npm install && npm run build)
-            cp -r ../piloto/dist dist/piloto
-          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

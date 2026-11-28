@@ -1,0 +1,80 @@
+/* Janela de confirmação (estilo alerta de celular). */
+.dlg-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.45);
+  animation: dlg-fade 0.12s ease-out;
+}
+
+.dlg {
+  width: 100%;
+  max-width: 340px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 20px 18px 14px;
+  box-shadow: 0 12px 40px rgba(15, 23, 42, 0.3);
+  text-align: left;
+  animation: dlg-pop 0.14s ease-out;
+}
+
+.dlg-title {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.dlg-text {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #374151;
+}
+
+.dlg-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dlg-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 0;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dlg-primary {
+  background: #1f2937;
+  color: #fff;
+}
+
+.dlg-primary.dlg-danger {
+  background: #b91c1c;
+}
+
+.dlg-cancel {
+  background: transparent;
+  color: #111827;
+}
+
+.dlg-btn:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+@keyframes dlg-fade {
+  from { opacity: 0; }
+}
+
+@keyframes dlg-pop {
+  from { opacity: 0; transform: scale(0.96); }
+}

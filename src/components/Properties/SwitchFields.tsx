@@ -1,3 +1,4 @@
+import { Segmented } from "../../ui/Segmented";
 import type { CircuitElement } from "../../core/CircuitElement";
 
 export interface SwitchControlChange {
@@ -60,20 +61,15 @@ export function SwitchFields({
 
       {controller ? (
         <>
-          <label className="motor-field">
-            <span>Tipo de contato</span>
-            <select
-              value={element.normallyClosed ? "NF" : "NA"}
-              onChange={(event) =>
-                onControlChange({
-                  normallyClosed: event.target.value === "NF",
-                })
-              }
-            >
-              <option value="NA">NA (fecha com a bobina)</option>
-              <option value="NF">NF (abre com a bobina)</option>
-            </select>
-          </label>
+          <Segmented
+            label="Tipo de contato"
+            value={element.normallyClosed ? "NF" : "NA"}
+            options={[
+              { value: "NA", label: "NA (fecha)" },
+              { value: "NF", label: "NF (abre)" },
+            ]}
+            onChange={(value) => onControlChange({ normallyClosed: value === "NF" })}
+          />
           <p className="motor-summary">
             Estado automático: segue a bobina {controller.label}. Para
             mudar, ligue ou desligue o que alimenta a bobina.

@@ -192,3 +192,58 @@ html, body { overscroll-behavior: none; }
 .measure-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
 .measure-table th, .measure-table td { border-bottom: 1px solid #e5e7eb; padding: 3px 4px; text-align: right; }
 .measure-table th:first-child, .measure-table td:first-child { text-align: left; }
+
+/* Botões lado a lado (Y/Δ, ABC/ACB, NA/NF). */
+.seg-field { margin: 6px 0; font-size: 13.5px; }
+.seg-label { display: block; margin-bottom: 4px; color: #374151; }
+.seg {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: #eef0f3;
+  border-radius: 10px;
+}
+.seg-item {
+  flex: 1;
+  min-height: 34px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #4b5563;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg-selected {
+  background: #fff;
+  color: #111827;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+}
+.seg-item:focus-visible { outline: 2px solid #93c5fd; outline-offset: 1px; }
+
+/*
+ * Celular: campos do painel em largura total, rótulo em cima, letra
+ * de 16 px (o iPhone não dá zoom ao tocar) e área de toque maior.
+ */
+@media (max-width: 900px) {
+  .motor-fields { display: flex; flex-direction: column; gap: 10px; }
+  .motor-field { flex-direction: column; align-items: stretch; gap: 4px; margin: 0; }
+  .motor-field input:not([type="range"]),
+  .motor-field select {
+    width: 100% !important;
+    min-height: 42px;
+    font-size: 16px;
+    padding: 6px 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #fff;
+    box-sizing: border-box;
+  }
+  .seg-field { font-size: 14px; margin: 0; }
+  .seg-item { min-height: 40px; font-size: 15px; }
+  .motor-fields button:not(.seg-item) {
+    min-height: 42px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+}

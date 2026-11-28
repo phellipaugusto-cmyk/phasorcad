@@ -1,3 +1,4 @@
+import { confirmAction, showNotice } from "../ui/dialogs";
 import {
   MOTOR_DEFAULT_POWER_KW,
   MOTOR_MAX_LOAD_FACTOR,
@@ -275,11 +276,13 @@ export function useCircuitEditor() {
           )
       : false;
 
-  function newCircuit() {
-    const shouldCreate =
-      window.confirm(
-        "Criar um novo circuito? Todos os componentes e conexões atuais serão removidos."
-      );
+  async function newCircuit() {
+    const shouldCreate = await confirmAction({
+      title: "Criar um novo circuito?",
+      description: "Todos os componentes e conexões atuais serão removidos.",
+      actionLabel: "Criar novo",
+      isDestructive: true,
+    });
 
     if (!shouldCreate) {
       return;
@@ -367,9 +370,10 @@ export function useCircuitEditor() {
       text =
         await file.text();
     } catch {
-      window.alert(
-        "Não foi possível ler o arquivo."
-      );
+      await showNotice({
+        title: "Arquivo ilegível",
+        description: "Não foi possível ler o arquivo.",
+      });
 
       return;
     }
@@ -380,17 +384,19 @@ export function useCircuitEditor() {
       );
 
     if (!parsed.ok) {
-      window.alert(
-        `Não foi possível abrir o circuito: ${parsed.error}`
-      );
+      await showNotice({
+        title: "Circuito não aberto",
+        description: `Não foi possível abrir o circuito: ${parsed.error}`,
+      });
 
       return;
     }
 
-    const shouldOpen =
-      window.confirm(
-        "Abrir este circuito? O circuito atual será substituído."
-      );
+    const shouldOpen = await confirmAction({
+      title: "Abrir este circuito?",
+      description: "O circuito atual será substituído.",
+      actionLabel: "Abrir",
+    });
 
     if (!shouldOpen) {
       return;
@@ -672,10 +678,13 @@ export function useCircuitEditor() {
   }
 
   /* Abre o exemplo da bancada de Circuitos 2. */
-  function loadBenchPreset() {
-    const shouldOpen = window.confirm(
-      "Abrir o exemplo da bancada (fases A e B, lâmpadas, contator e motor)? O circuito atual será substituído."
-    );
+  async function loadBenchPreset() {
+    const shouldOpen = await confirmAction({
+      title: "Abrir o exemplo da bancada?",
+      description:
+        "Fases A e B, lâmpadas, contator e motor. O circuito atual será substituído.",
+      actionLabel: "Abrir exemplo",
+    });
 
     if (!shouldOpen) {
       return;
@@ -1131,10 +1140,12 @@ export function useCircuitEditor() {
   }
 
   /* Abre um exemplo trifásico (Y-Y, Y-Δ, Δ-Y, Δ-Δ). */
-  function loadThreePhasePreset(kind: ThreePhasePresetKind) {
-    const shouldOpen = window.confirm(
-      "Abrir o exemplo trifásico? O circuito atual será substituído."
-    );
+  async function loadThreePhasePreset(kind: ThreePhasePresetKind) {
+    const shouldOpen = await confirmAction({
+      title: "Abrir o exemplo trifásico?",
+      description: "O circuito atual será substituído.",
+      actionLabel: "Abrir exemplo",
+    });
 
     if (!shouldOpen) {
       return;
