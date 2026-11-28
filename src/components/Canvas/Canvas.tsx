@@ -739,6 +739,21 @@ export function Canvas({
     });
   }
 
+  /*
+   * Celular: enquanto um componente é arrastado, o dedo não pode rolar
+   * a tela (senão o navegador cancela o arraste no meio).
+   */
+  const isDragging = dragState !== null;
+  useEffect(() => {
+    if (!isDragging) {
+      return;
+    }
+
+    const block = (event: TouchEvent) => event.preventDefault();
+    document.addEventListener("touchmove", block, { passive: false });
+    return () => document.removeEventListener("touchmove", block);
+  }, [isDragging]);
+
   /* Ajusta o zoom para o circuito inteiro caber na área visível. */
   function fitCircuitToView() {
     const container =
@@ -1346,6 +1361,7 @@ export function Canvas({
                   selectedOriginTerminal?.id ?? null
                 }
                 connectedTerminalIds={connectedTerminalIds}
+                zoom={zoom}
                 onStartDrag={startDrag}
                 onSelectElement={selectElement}
                 onSelectTerminal={selectTerminal}

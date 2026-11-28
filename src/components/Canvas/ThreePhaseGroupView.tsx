@@ -18,6 +18,8 @@ interface ThreePhaseGroupViewProps {
   selectedElementId: string | null;
   selectedOriginTerminalId: string | null;
   connectedTerminalIds: ReadonlySet<string>;
+  /* Zoom atual: a área de toque cresce quando o desenho fica pequeno. */
+  zoom?: number;
   onStartDrag: (event: MouseEvent<HTMLDivElement>, element: CircuitElement) => void;
   onSelectElement: (elementId: string) => void;
   onSelectTerminal: (
@@ -56,10 +58,13 @@ export function ThreePhaseGroupView({
   selectedElementId,
   selectedOriginTerminalId,
   connectedTerminalIds,
+  zoom = 1,
   onStartDrag,
   onSelectElement,
   onSelectTerminal,
 }: ThreePhaseGroupViewProps) {
+  /* ~40 px de dedo na tela, qualquer que seja o zoom. */
+  const hitWidth = Math.max(22, 40 / zoom);
   const first = members.find((m) => m.group?.role === "A") ?? members[0];
   const group = first?.group;
 
@@ -156,8 +161,8 @@ export function ThreePhaseGroupView({
           x2={to.x}
           y2={to.y}
           stroke="transparent"
-          strokeWidth={22}
-          style={{ pointerEvents: "stroke", cursor: "move" }}
+          strokeWidth={hitWidth}
+          style={{ pointerEvents: "stroke", cursor: "move", touchAction: "none" }}
           onPointerDown={(event) => onStartDrag(event as unknown as MouseEvent<HTMLDivElement>, member)}
           onClick={(event) => {
             event.stopPropagation();
@@ -188,6 +193,21 @@ export function ThreePhaseGroupView({
       }}
     >
       <svg width={GROUP_WIDTH} height={GROUP_HEIGHT} style={{ overflow: "visible", position: "absolute", left: 0, top: 0 }}>
+        {/* Bloco selecionado: a área tracejada inteira serve para arrastar. */}
+        {anySelected ? (
+          <rect
+            x={-8}
+            y={-8}
+            width={GROUP_WIDTH + 16}
+            height={GROUP_HEIGHT + 16}
+            fill="transparent"
+            style={{ pointerEvents: "all", cursor: "move", touchAction: "none" }}
+            onPointerDown={(event) => {
+              const member = members.find((m) => m.id === selectedElementId) ?? first;
+              onStartDrag(event as unknown as MouseEvent<HTMLDivElement>, member);
+            }}
+          />
+        ) : null}
         {symbols}
         {roles.map((role) => {
           const tip = tips[role];
