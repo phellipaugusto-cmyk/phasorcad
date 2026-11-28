@@ -2,10 +2,11 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 /*
  * Piloto Astryx: fontes, componentes e tema neutro antes dos estilos
- * do app (os do app, fora de @layer, continuam valendo onde já havia).
+ * do app. O reset.css do Astryx fica de fora: ele zera o estilo de
+ * todos os botões e campos da página, e a parte do app que ainda não
+ * migrou perderia a aparência.
  */
 import '@astryxdesign/theme-neutral/fonts.css'
-import '@astryxdesign/core/reset.css'
 import '@astryxdesign/core/astryx.css'
 import '@astryxdesign/theme-neutral/theme.css'
 import './index.css'
